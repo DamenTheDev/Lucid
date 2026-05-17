@@ -257,6 +257,9 @@ export class DiscordAdapter implements NetworkAdapter {
             externalId: r.id,
             platform: this.platform,
             username: r.username,
+            displayName: r.discriminator !== '0'
+              ? `${r.username}#${r.discriminator}`
+              : r.username,
             avatarUrl: r.avatar
               ? `https://cdn.discordapp.com/avatars/${r.id}/${r.avatar}.png`
               : undefined,
@@ -289,12 +292,15 @@ export class DiscordAdapter implements NetworkAdapter {
     });
   }
 
-  private startHeartbeat(intervalMs: number): void {
-    // Clamp interval to a reasonable range (10s–60s) to prevent resource exhaustion
-    const clampedMs = Math.max(10_000, Math.min(60_000, intervalMs));
+  private startHeartbeat(serverIntervalMs: number): void {
+    // Use the server-suggested interval, clamped to a safe range (10s–60s).
+    // Discord typically sends 41250ms; we validate before use.
+    const safeInterval = Number.isFinite(serverIntervalMs) && serverIntervalMs >= 10_000 && serverIntervalMs <= 60_000
+      ? serverIntervalMs
+      : 41_250;
     this.heartbeatInterval = setInterval(() => {
       this.sendHeartbeat();
-    }, clampedMs);
+    }, safeInterval);
   }
 
   private sendHeartbeat(): void {
