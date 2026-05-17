@@ -9,6 +9,7 @@ import {
 } from '@lucid/core';
 
 const GATEWAY_URL = 'wss://gateway.discord.gg/?v=10&encoding=json';
+const DEFAULT_HEARTBEAT_INTERVAL_MS = 41_250;
 
 const OP_DISPATCH = 0;
 const OP_HEARTBEAT = 1;
@@ -297,7 +298,7 @@ export class DiscordAdapter implements NetworkAdapter {
     // Discord typically sends 41250ms; we validate before use.
     const safeInterval = Number.isFinite(serverIntervalMs) && serverIntervalMs >= 10_000 && serverIntervalMs <= 60_000
       ? serverIntervalMs
-      : 41_250;
+      : DEFAULT_HEARTBEAT_INTERVAL_MS;
     this.heartbeatInterval = setInterval(() => {
       this.sendHeartbeat();
     }, safeInterval);
