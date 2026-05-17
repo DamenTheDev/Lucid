@@ -175,8 +175,8 @@ export class InstagramAdapter implements NetworkAdapter {
         platform: this.platform,
         sender,
         content: item.text,
-        // Instagram timestamps are in microseconds; divide by 1000 → milliseconds for Date
-        timestamp: new Date(item.timestamp / 1000),
+        // Instagram timestamps are in microseconds; divide by 1_000_000 → seconds → ms for Date
+        timestamp: new Date(item.timestamp / 1_000_000 * 1000),
       });
 
       if (emitCallbacks) {
